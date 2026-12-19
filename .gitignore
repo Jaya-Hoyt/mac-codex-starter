@@ -9,3 +9,24 @@ __pycache__/
 My First Codex Project/*
 !My First Codex Project/Picnic.txt
 !My First Codex Project/AGENTS.md
+# Use a separate workspace for personal files. Keep only the blank example here.
+Job Search/*
+!Job Search/AGENTS.md
+!Job Search/Practice.txt
+!Job Search/START HERE.txt
+!Job Search/.agents/
+!Job Search/Source/
+!Job Search/Applications/
+!Job Search/Ready/
+Job Search/Source/*
+Job Search/Applications/*
+Job Search/Ready/*
+!Job Search/Source/About.txt
+!Job Search/Applications/About.txt
+!Job Search/Ready/About.txt
+*.docx
+*.pages
+*.csv
+*.rtf
+*.xlsx
+profile.md

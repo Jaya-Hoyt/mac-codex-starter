@@ -25,6 +25,9 @@ class StarterTest(unittest.TestCase):
         shutil.copy2(ROOT / self.launcher.name, self.launcher)
         self.source = self.package / FOLDER
         shutil.copytree(ROOT / FOLDER, self.source)
+        self.jobs = self.home / "Job Search"
+        self.job_source = self.package / "Job Search"
+        shutil.copytree(ROOT / "Job Search", self.job_source)
         self.env = {"HOME": str(self.home), "PATH": "/usr/bin:/bin", "LANG": "en_US.UTF-8"}
 
     def call(self, *args, ok=True, stdin=subprocess.DEVNULL):
@@ -43,7 +46,7 @@ class StarterTest(unittest.TestCase):
             os.close(slave)
 
     def test_default_and_check_are_read_only(self):
-        for args in [(), ("--check",), ("--guide",), ("--help",)]:
+        for args in [(), ("--check",), ("--guide",), ("--status",), ("--help",)]:
             self.call(*args)
         self.call("--unknown", ok=False)
         self.call("--setup", "extra", ok=False)
@@ -53,7 +56,7 @@ class StarterTest(unittest.TestCase):
         for reply in ("", "no", "yesterday"):
             self.answer(reply)
             self.assertFalse(self.project.exists())
-        self.assertIn("Calculator", self.answer("YES\nyes"))
+        self.assertIn("Calculator", self.answer("2\nyes"))
         self.assertTrue(self.project.is_dir())
 
     def test_only_two_files_and_no_replacements(self):
@@ -143,3 +146,94 @@ class StarterTest(unittest.TestCase):
         result.write_text("sample result")
         self.assertNotIn("sample result", self.call("--verify"))
         self.assertEqual(result.read_text(), "sample result")
+
+
+    def test_guided_job_selection(self):
+        self.assertIn("Practice result.txt", self.answer("1\nno"))
+        self.assertTrue(self.jobs.is_dir())
+        self.assertFalse(self.project.exists())
+
+    def test_jobs_allowlisted_copy(self):
+        (self.job_source / "Source" / "private.txt").write_text("do not copy")
+        (self.job_source / "profile.md").write_text("do not copy")
+        (self.job_source / ".agents" / "local.md").write_text("do not copy")
+        self.call("--jobs")
+        expected = {
+            'AGENTS.md', 'START HERE.txt', 'Practice.txt',
+            'Applications/About.txt', 'Source/About.txt', 'Ready/About.txt',
+            '.agents/skills/find-openings/SKILL.md',
+            '.agents/skills/tailor-a-resume/SKILL.md',
+            '.agents/skills/prepare-an-application/SKILL.md',
+        }
+        files = {str(f.relative_to(self.jobs)) for f in self.jobs.rglob("*") if f.is_file()}
+        self.assertEqual(files, expected)
+        self.assertEqual(set(self.home.iterdir()), {self.jobs})
+        for path in [self.jobs, *self.jobs.rglob("*")]:
+            self.assertEqual(path.stat().st_mode & 0o777, 0o700 if path.is_dir() else 0o600)
+            if path.is_file():
+                self.assertEqual(path.read_bytes(), (self.job_source / path.relative_to(self.jobs)).read_bytes())
+
+    def test_resume_preserves_work(self):
+        self.call("--jobs")
+        profile = self.jobs / "profile.md"
+        profile.write_text("personal profile")
+        result = self.jobs / "Practice result.txt"
+        result.write_text("private example")
+        before = {f:f.stat().st_mtime_ns for f in self.jobs.rglob("*")}
+        for args in ["--status", "--jobs", "--verify-jobs"]:
+            message = self.call(args)
+            self.assertNotIn("personal profile", message)
+            self.assertNotIn("private example", message)
+        self.assertEqual({f:f.stat().st_mtime_ns for f in self.jobs.rglob("*")}, before)
+        self.assertEqual(profile.read_text(), "personal profile")
+        self.assertEqual(result.read_text(), "private example")
+
+    def test_changed_or_partial_job_target(self):
+        self.call("--jobs")
+        instructions = self.jobs / "AGENTS.md"
+        instructions.write_text("my own instructions")
+        self.call("--jobs", ok=False)
+        self.assertEqual(instructions.read_text(), "my own instructions")
+        (self.jobs / "Practice.txt").unlink()
+        self.assertIn("incomplete", self.call("--status"))
+        self.call("--jobs", ok=False)
+        self.assertFalse((self.jobs / "Practice.txt").exists())
+
+    def test_status_distinguishes_job_states_without_reading_private_files(self):
+        self.assertIn("Job Search — not set up", self.call("--status"))
+        self.call("--jobs")
+        self.assertIn("Job Search — starter files found", self.call("--status"))
+        result = self.jobs / "Practice result.txt"
+        self.call("--verify-jobs", ok=False)
+        result.touch()
+        self.call("--verify-jobs", ok=False)
+        result.unlink()
+        result.symlink_to(self.jobs / "Practice.txt")
+        self.call("--verify-jobs", ok=False)
+        result.unlink()
+        result.write_text("text")
+        self.assertIn("Job Search — starter files and a nonempty result", self.call("--status"))
+
+    def test_reject_linked_nested_source(self):
+        tree = self.job_source / ".agents" / "skills"
+        original = tree.rename(self.root / "skills")
+        tree.symlink_to(original)
+        self.call("--jobs", ok=False)
+        self.assertFalse(self.jobs.exists())
+
+    def test_reject_linked_nested_destination(self):
+        self.call("--jobs")
+        tree = self.jobs / ".agents"
+        other = tree.rename(self.root / "other")
+        tree.symlink_to(other)
+        self.call("--jobs", ok=False)
+        self.assertIn("incomplete", self.call("--status"))
+
+    def test_both_jobs_and_picnic_are_independent(self):
+        self.call("--jobs")
+        self.call("--setup")
+        (self.project / "Checklist.txt").write_text("test")
+        self.call("--verify")
+        self.call("--verify-jobs", ok=False)
+        self.assertFalse((self.project / ".agents").exists())
+        self.assertFalse((self.jobs / "Picnic.txt").exists())

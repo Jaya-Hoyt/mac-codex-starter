@@ -1,0 +1,1 @@
+Put copies of documents you choose to use here, only in your local project outside Git. Keep the originals separately.

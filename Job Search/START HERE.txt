@@ -1,0 +1,38 @@
+Job Search on your Mac or phone
+
+Keep a private copy of this folder outside Downloads and Git. Open that copy as a local Codex project. The setup exercise uses fictional data. The steps below are requests you can say or type.
+
+1. Test the folder
+
+“Read only Practice.txt. Write the event name, one supported résumé bullet and one missing qualification in Practice result.txt. Do not use the web.”
+
+Open the result. It should name Bluebird Book Fair and 12 volunteers. Grant experience is unconfirmed. If an earlier result exists, review it instead of overwriting it.
+
+2. Set up your profile
+
+End screen assistance before opening personal documents. Keep your original résumé elsewhere and put a COPY in Source if you want to use one. Only include material you want Codex to read. Local files used in an AI chat may be processed by the service. You can start with just your preferences.
+
+“Interview me about my search. Ask three questions at a time. Show me the facts before saving. Offer a local profile and tracking sheet. Never use the practice details.”
+
+Suggested columns for tracker.csv
+Date checked,Employer,Role,Job ID,Public posting URL,Location,Posted pay,Deadline,Fit,Gap,Stage,Final file,Submitted on,Next step,Follow-up on
+
+3. Find jobs
+
+“Find up to five active openings that fit my requirements. Check company links and duplicates. Give me a short list for my phone with posted pay, location, fit and the biggest uncertainty. Do not apply.”
+
+4. Pick one role
+
+“Compare the role I picked with my confirmed experience. Tailor a copy of my résumé, explain important edits and flag any facts you need me to confirm. Keep the draft in Applications.”
+
+5. Apply from your phone
+
+“After my review, prepare the approved file in Ready. Give me its exact name, the employer’s application link and a short answer sheet. Leave applicant-only questions to me.”
+
+Use your own private file transfer method to open the approved file on your phone. A connected chat does not automatically transfer a Mac file or an application form. Attach the file, check all answers and submit yourself. If the result is uncertain, check the portal before retrying.
+
+6. Record the outcome
+
+“I have confirmation. Update the tracker for this role with the date and file I used. Suggest a follow-up date without contacting anyone.”
+
+For a phone connection test, ask “Using only Practice.txt, which event needs an assistant?” The answer is Bluebird Book Fair.

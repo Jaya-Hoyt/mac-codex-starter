@@ -5,32 +5,45 @@ setopt ERR_EXIT NO_UNSET PIPE_FAIL NO_CLOBBER
 umask 077
 
 fail() { print -u2 -r -- "Stopped. $1"; exit 1; }
+
 usage() {
-  print -r -- 'Start.command            Ask before creating a practice folder.
-Start.command --check    Show Mac and ChatGPT readiness. No changes.
-Start.command --setup    Create the practice folder in your home folder.
-Start.command --git      Check for Git and show the next step.
+  print -r -- 'Start.command             Choose a project with a guided prompt.
+Start.command --check     Check macOS and ChatGPT. No changes.
+Start.command --status    Check project and example file names. No changes.
+Start.command --jobs      Copy the blank Job Search folder to Home.
+Start.command --setup     Copy the picnic exercise to Home.
+Start.command --verify-jobs  Check for the job practice result. No changes.
+Start.command --verify    Check for the picnic checklist. No changes.
+Start.command --git       Check for Apple Git and show the next step.
 Start.command --install-git  Request Apple’s developer tools if Git is missing.
-Start.command --guide    Show the optional control walkthroughs. No changes.
-Start.command --verify   Look for the practice result. No changes.
-Start.command --help     Show this guide.'
+Start.command --guide     Show optional control instructions. No changes.
+Start.command --help      Show this guide.'
 }
 (( $# <= 1 )) || { usage; exit 2; }
 mode=${1:---guided}
 case "$mode" in
   --help|-h) usage; exit 0 ;;
-  --guided|--check|--setup|--git|--install-git|--guide|--verify) ;;
+  --guided|--check|--status|--jobs|--setup|--git|--install-git|--guide|--verify|--verify-jobs) ;;
   *) usage; exit 2 ;;
 esac
 
 [[ "$(/usr/bin/uname -s)" == Darwin ]] || fail 'This starter is for macOS.'
 [[ -n ${HOME:-} && "$HOME" == /* && "$HOME" != / && -d "$HOME" && ! -L "$HOME" ]] ||
   fail 'Use a regular Mac home folder, or follow Start Here.pdf instead.'
-readonly label='My First Codex Project'
-readonly source_dir="${0:A:h}/$label"
-readonly target="$HOME/$label"
-readonly result="$target/Checklist.txt"
-readonly -a files=('AGENTS.md' 'Picnic.txt')
+
+readonly root="${0:A:h}"
+readonly picnic='My First Codex Project'
+readonly jobs='Job Search'
+readonly -a picnic_files=('AGENTS.md' 'Picnic.txt')
+readonly -a job_files=(
+  'AGENTS.md' 'START HERE.txt' 'Practice.txt'
+  'Applications/About.txt' 'Source/About.txt' 'Ready/About.txt'
+  '.agents/skills/find-openings/SKILL.md'
+  '.agents/skills/tailor-a-resume/SKILL.md'
+  '.agents/skills/prepare-an-application/SKILL.md'
+)
+readonly picnic_prompt='Read Picnic.txt and create Checklist.txt here. Group tasks under Buy, Pack and Check. Remove duplicates. Leave the original alone.'
+readonly jobs_prompt='Read only Practice.txt. Create Practice result.txt here with the event name, one supported résumé bullet and one qualification that needs evidence. Use no websites.'
 
 report() {
   local version major app bundle found=no
@@ -65,7 +78,7 @@ git_help() {
   if /usr/bin/xcode-select --print-path >/dev/null 2>&1 &&
      /usr/bin/xcrun --find git >/dev/null 2>&1; then
     /usr/bin/git --version || fail 'Git needs attention. Stop and check Apple’s developer tools.'
-    print -r -- 'Git is ready. You can keep a local history or make a private copy on GitHub.'
+    print -r -- 'Apple Git is ready. Keep personal documents outside any repository.'
   elif [[ "$mode" == --install-git ]]; then
     print -r -- 'Asking macOS for Command Line Tools. Review the Apple dialog yourself.'
     /usr/bin/xcode-select --install ||
@@ -89,7 +102,7 @@ Hide private windows first. Stop before private prompts or pairing.
 1. Get help from Skydive
    On macOS 26 or newer, look for Skydive beside your ChatGPT profile.
    Try this request. Show me where my home folder is in Finder. Let me click.
-   To stop the action, press Esc twice within one second.
+   Choose Stop to end the task. Mute the microphone to stop listening.
 
 2. Try app control
    In ChatGPT, look under Settings > Computer use > Control > Any App.
@@ -101,71 +114,120 @@ Hide private windows first. Stop before private prompts or pairing.
    In ChatGPT, choose Settings > Connections > Control this Mac or PC.
    Pair privately. Use the same account and workspace on both devices.
    On your phone choose Codex or Remote, then this Mac and the project.
-   Ask which item repeats in Picnic.txt. Keep the app open and Mac awake.
+   Ask about the event in Practice.txt or the repeated item in Picnic.txt.
+   Leave the Mac awake and online with ChatGPT running.
 
 If an option is missing, see Start Here.pdf for links and requirements.
 GUIDE
 }
 
-verify() {
-  [[ -d "$target" && ! -L "$target" ]] || fail 'No practice folder found in Home. Check its name and location in Finder.'
-  [[ -f "$result" && ! -L "$result" && -s "$result" ]] ||
-    fail 'No completed Checklist.txt found. Try the first request in Start Here.pdf.'
-  print -r -- 'Found a nonempty Checklist.txt. Open it and check that the blanket appears once.'
+# Only accept fixed paths below a real directory. Check every component, including
+# hidden directories, before inspecting, comparing or copying a file.
+regular_file() {
+  local parent="$1" rel="$2" component
+  [[ ! -L "$parent" && -d "$parent" ]] || return 1
+  local -a parts
+  parts=("${(@s:/:)rel}")
+  for component in "${parts[@]}"; do
+    parent="$parent/$component"
+    [[ ! -L "$parent" ]] || return 1
+  done
+  [[ -f "$parent" && -s "$parent" ]]
 }
 
-setup() {
-  local item
-  [[ -d "$source_dir" && ! -L "$source_dir" ]] || fail 'Extract the full ZIP and keep the example folder beside this script.'
-  for item in "${files[@]}"; do
-    [[ -f "$source_dir/$item" && ! -L "$source_dir/$item" && -s "$source_dir/$item" ]] ||
-      fail 'The example is incomplete. Download and extract a fresh copy.'
+describe() {
+  local label="$1" result="$2" dir="$HOME/$1" item
+  shift 2
+  if [[ -L "$dir" ]]; then
+    print -r -- "$label — link detected. Leave this path alone."
+  elif [[ ! -e "$dir" ]]; then
+    print -r -- "$label — not set up in Home."
+  else
+    for item in "$@"; do
+      if ! regular_file "$dir" "$item"; then
+        print -r -- "$label — different or incomplete folder. Keep it and check in Finder."
+        return 0
+      fi
+    done
+    if regular_file "$dir" "$result"; then
+      print -r -- "$label — starter files and a nonempty result found. Check it in Finder."
+    else
+      print -r -- "$label — starter files found. Try the example in Codex."
+    fi
+  fi
+}
+
+copy_project() {
+  local label="$1" prompt_text="$2" source_dir="$root/$1" target="$HOME/$1" item
+  shift 2
+  for item in "$@"; do
+    regular_file "$source_dir" "$item" ||
+      fail 'The example is incomplete or linked. Use a fresh copy of the entire starter.'
   done
-  [[ ! -L "$target" ]] || fail 'The destination is a link. Choose a separate folder in Finder.'
+  [[ ! -L "$target" ]] || fail 'The destination is a link. Leave it alone and use a different folder in Finder.'
   if [[ -e "$target" ]]; then
     [[ -d "$target" ]] || fail 'That name is already in use. Your file is unchanged.'
-    for item in "${files[@]}"; do
-      [[ -f "$target/$item" && ! -L "$target/$item" ]] &&
+    for item in "$@"; do
+      regular_file "$target" "$item" &&
         /usr/bin/cmp -s "$source_dir/$item" "$target/$item" ||
-        fail 'A different or edited project is already there. Your files are unchanged. Use Finder to choose another location.'
+        fail 'An edited or different project is already there. Keep it. Check the folder in Finder before continuing.'
     done
-    print -r -- 'The practice folder is already in Home. Nothing was replaced.'
+    print -r -- 'The starter files are already in Home. Nothing was replaced.'
   else
     [[ ! -e "$HOME/.git" && ! -L "$HOME/.git" ]] ||
-      fail 'Home is a Git workspace. Use Finder to put the practice folder in a private location outside Git.'
-    /bin/mkdir -m 700 "$target" || fail 'Could not create the folder. Use Finder to check Home.'
-    for item in "${files[@]}"; do
-      /bin/cat "$source_dir/$item" > "$target/$item" ||
-        fail 'A copy failed. Check the new folder in Finder before trying again.'
-      /usr/bin/cmp -s "$source_dir/$item" "$target/$item" ||
-        fail 'A copy could not be verified. Inspect the new folder in Finder.'
+      fail 'Home is a Git workspace. Choose a private location outside Git in Finder.'
+    /bin/mkdir -m 700 "$target" || fail 'Could not create the folder. Check Home in Finder.'
+    for item in "$@"; do
+      if [[ "$item" == */* ]]; then
+        /bin/mkdir -p "$target/${item:h}" || fail 'Check the new project folder in Finder.'
+      fi
+      /bin/cat "$source_dir/$item" > "$target/$item" || fail 'Copy incomplete. Keep the folder and inspect it in Finder.'
+      regular_file "$target" "$item" && /usr/bin/cmp -s "$source_dir/$item" "$target/$item" ||
+        fail 'Copy incomplete. Inspect the project in Finder before continuing.'
     done
-    print -r -- 'Created a private practice folder. The download is unchanged.'
+    print -r -- "Created $label under Home. The download is unchanged."
   fi
-  print -r -- 'In Finder choose Go > Home. In ChatGPT choose Codex and open My First Codex Project.'
-  print -r -- 'Try this request'
-  print -r -- 'Read Picnic.txt and create Checklist.txt here. Group tasks under Buy, Pack and Check. Remove duplicates. Leave the original alone.'
+  print -r -- "In ChatGPT choose Codex and open the local $label folder in Home."
+  print -r -- 'For a new exercise, try this request'
+  print -r -- "$prompt_text"
 }
 
 case "$mode" in
   --check) report ;;
+  --status)
+    describe "$jobs" 'Practice result.txt' "${job_files[@]}"
+    describe "$picnic" 'Checklist.txt' "${picnic_files[@]}"
+    print -r -- 'Only file presence was checked. Confirm app access, sign-in and phone pairing separately.'
+    ;;
   --git|--install-git) git_help ;;
   --guide) guide ;;
-  --verify) verify ;;
-  --setup) report; setup ;;
+  --verify)
+    regular_file "$HOME/$picnic" 'Checklist.txt' ||
+      fail 'No nonempty Checklist.txt found. Check the project location in Finder.'
+    print -r -- 'Found a nonempty Checklist.txt. Check that the blanket appears once.'
+    ;;
+  --verify-jobs)
+    regular_file "$HOME/$jobs" 'Practice result.txt' ||
+      fail 'No nonempty Practice result.txt found. Check the project location in Finder.'
+    print -r -- 'Check Practice result.txt for Bluebird Book Fair, 12 volunteers and unconfirmed grant experience.'
+    ;;
+  --setup) report; copy_project "$picnic" "$picnic_prompt" "${picnic_files[@]}" ;;
+  --jobs) report; copy_project "$jobs" "$jobs_prompt" "${job_files[@]}" ;;
   --guided)
     report
     [[ -t 0 ]] || exit 0
     print
-    print -r -- 'Create My First Codex Project in your home folder? This adds two example files.'
-    read -r 'reply?Type yes to continue, or press Return to skip. ' || exit 0
-    if [[ "${reply:l}" == yes ]]; then
-      setup
-      print
-      read -r 'more?Show optional Skydive, app and phone instructions? Type yes or press Return to finish. ' || exit 0
-      if [[ "${more:l}" == yes ]]; then guide; fi
-    else
-      print -r -- 'Skipped. No files changed.'
-    fi
+    print -r -- 'Choose a local folder to create in Home. No account or upload is needed.'
+    print -r -- '1   Job Search with a fictional example'
+    print -r -- '2   My First Codex Project with a picnic note'
+    read -r 'reply?Type 1 or 2 and press Return. Press Return alone to skip. ' || exit 0
+    case "$reply" in
+      1) copy_project "$jobs" "$jobs_prompt" "${job_files[@]}" ;;
+      2) copy_project "$picnic" "$picnic_prompt" "${picnic_files[@]}" ;;
+      *) print -r -- 'Skipped. No files changed.'; exit 0 ;;
+    esac
+    print
+    read -r 'more?Show phone and app control steps? Type yes or press Return to finish. ' || exit 0
+    if [[ "${more:l}" == yes ]]; then guide; fi
     ;;
 esac
