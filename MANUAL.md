@@ -64,7 +64,7 @@ cd "$HOME"
 gh repo clone https://github.com/OWNER/REPO
 ```
 
-If the CLI isn't installed, you can use the online copy directly. A ZIP snapshot doesn't sync. An independent template does not receive changes automatically. Review any updates yourself. Do not push changes as part of the guided setup.
+If the CLI isn't installed, you can use the online copy directly. A ZIP snapshot doesn't sync. An independent template does not receive changes automatically. Follow [Update my job instructions](GUIDANCE.md) to compare the Mac with your own ZIP or checkout, review an update or undo it. Do not push changes as part of the guided setup.
 
 ## Recovery and removal
 

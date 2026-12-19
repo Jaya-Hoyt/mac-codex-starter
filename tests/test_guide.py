@@ -1,5 +1,8 @@
 """Check the path from the public README to the files a person actually uses."""
+import json
 import re
+import shlex
+import subprocess
 import unittest
 from pathlib import Path
 from urllib.parse import unquote
@@ -51,3 +54,14 @@ class GuideTest(unittest.TestCase):
         self.assertIn('no information', practice)
         picnic = (ROOT / 'My First Codex Project/Picnic.txt').read_text()
         self.assertEqual(picnic.casefold().count('blanket'), 2)
+
+    def test_optional_date_example_is_documentation_only(self):
+        example = (ROOT / "GUIDANCE.md").read_text().split("```json\n")[1].split("```")[0]
+        hook = json.loads(example)["hooks"]["SessionStart"][0]["hooks"][0]
+        cmd = shlex.split(hook["command"])
+        self.assertEqual(cmd, ["/bin/date", "+Today on this Mac is %Y-%m-%d. "
+                              "Verify live job postings before recommending them."])
+        result = subprocess.check_output(cmd, text=True, timeout=3)
+        self.assertRegex(result, r"^Today on this Mac is \d{4}-\d{2}-\d{2}\.")
+        for folder in ["Job Search", "My First Codex Project"]:
+            self.assertFalse((ROOT / folder / ".codex").exists())

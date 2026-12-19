@@ -4,7 +4,7 @@
 
 > Use https://github.com/Jaya-Hoyt/mac-codex-starter to set up my Mac.
 
-**Nothing needs to be downloaded yet.** If Skydive is already helping you, continue below. To start without Skydive, use the [manual guide](MANUAL.md). You can stop at any time. For private steps, end the task and stop listening before any sensitive information appears. Reopen this link and ask to continue once you're ready.
+**Nothing needs to be downloaded yet.** If Skydive is already helping you, continue below. To start without Skydive, use the [manual guide](MANUAL.md). You can stop at any time. Before a private step, choose **Stop** and mute the microphone. To close Skydive entirely, right-click its Dock icon and choose **Quit**. The X only minimizes it. Reopen this link and ask to continue once private screens are gone. [Skydive controls](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)
 
 ## Start or resume
 
@@ -75,6 +75,8 @@ GitHub is optional online storage for the blank starter. A [fork of this public 
 4. Check the resulting owner, name and **Private** badge. If the result is unclear, check the account before any retry. No local documents are uploaded, and the template has independent history. [GitHub template guide](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)
 
 For an optional local checkout, see [private repository steps](MANUAL.md#private-repository). Keep job search data out of the checkout. Do not push or publish during setup.
+
+**If the owner wants to maintain their job instructions**, offer to [compare the private copy with the Mac](GUIDANCE.md). The first check should say all four files match. Use the original reviewed helper. The owner can ask to update the instructions later using this same setup link. Never copy their working folder back to GitHub. Skip hooks unless specifically requested.
 
 ### Computer Use in Codex
 

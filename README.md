@@ -6,7 +6,7 @@ Open Skydive in ChatGPT on your Mac. Give it **one sentence**.
 
 You can add “for job hunting from my phone.” No need to find a ZIP, install Git or create a GitHub account first. If Skydive can't open the link itself, show it this page in ChatGPT's built-in browser.
 
-**Before starting** — you need a signed-in Mac, the [ChatGPT desktop app](https://chatgpt.com/download/), macOS 26 or newer and [access to Skydive](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows). Choose Skydive beside your profile. Review screen and control permissions yourself. Hide private windows. **Stop** ends the task. Mute the microphone to stop listening. Without Skydive, use [the Finder guide](Start%20Here.pdf).
+**Before starting** — you need a signed-in Mac, the [ChatGPT desktop app](https://chatgpt.com/download/), macOS 26 or newer and [access to Skydive](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows). Choose Skydive beside your profile. Hide private windows and review screen and control permissions yourself. **Stop** ends the task. Mute the microphone to stop listening. Without Skydive, use [the Finder guide](Start%20Here.pdf).
 
 ## Guide the setup from here
 
@@ -54,7 +54,7 @@ From the phone, ask for the event in Practice.txt or the repeated item in Picnic
 
 ### 5. Offer extras, then finish
 
-- [Git, a private GitHub copy and app control](SKYDIVE.md#optional-tools) are separate choices. Ask before any install or online action. Public forks stay public.
+- [Git, a private GitHub copy and app control](SKYDIVE.md#optional-tools) are separate choices. Ask before any install or online action. Public forks stay public. If you want to maintain your own instructions, Skydive can [check for updates from your private copy](GUIDANCE.md) with you.
 - For jobs, open [START HERE.txt](Job%20Search/START%20HERE.txt). End screen assistance before using real documents. The owner can now ask Codex to interview them, find openings and tailor a copy of their résumé. Keep personal files outside Git. The applicant uploads, reviews and submits.
 - Confirm the project location, the result actually checked and any unfinished step. To resume later, give Skydive this same link and say **“Continue my setup.”**
 
