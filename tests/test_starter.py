@@ -52,6 +52,19 @@ class StarterTest(unittest.TestCase):
         self.call("--setup", "extra", ok=False)
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_keep_awake_script_stays_in_the_download(self):
+        script = Path("scripts/clamshell-awake.sh")
+        subprocess.run(["/bin/bash", "-n", ROOT / script], check=True)
+        # Place a harmless substitute in the download to catch accidental execution.
+        probe = self.package / script
+        probe.parent.mkdir()
+        probe.write_text('#!/bin/sh\ntouch "$HOME/ran-keep-awake"\n')
+        probe.chmod(0o700)
+        for mode in ("--guide", "--jobs", "--setup"):
+            self.call(mode)
+        self.assertFalse((self.home / "ran-keep-awake").exists())
+        self.assertEqual(list(self.home.rglob(script.name)), [])
+
     def test_consent(self):
         for reply in ("", "no", "yesterday"):
             self.answer(reply)

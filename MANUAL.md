@@ -46,6 +46,18 @@ For command-line use, open a fresh Terminal window. Type `cd` and a space, drag 
 
 Result checks only confirm that a nonempty regular file exists. You check the contents. The script copies an explicit list of files and refuses to overwrite edited projects. It does not download code, read your account, enable permissions, modify global Codex settings, start a remote service, upload anything or change power settings.
 
+## Optional keep-awake script
+
+Skip this if your Mac already stays awake for remote sessions. The script asks macOS to keep the whole Mac awake, even with a MacBook lid closed. Neither the launcher nor the guidance updater installs or runs it.
+
+**Only the Mac owner should do this, while at the Mac.** [Review the script](scripts/clamshell-awake.sh) in the extracted starter first. It uses administrator access to change an undocumented, system-wide sleep setting. Use one copy at a time. On AC power there is no time limit. On battery it checks every 30 seconds and tries to restore sleep at 20% or below.
+
+1. End screen assistance. In a new Terminal window, type `cd` followed by a space, drag the extracted starter folder into the window and press Return. Check the folder with `pwd`.
+2. Run `sudo /bin/bash ./scripts/clamshell-awake.sh` yourself. Look for “Sleep override enabled” and keep Terminal open. Test the connection from your phone while you are still next to the Mac.
+3. When you can safely let the Mac sleep, press **Control-C** in that window. Check `ioreg -r -c IOPMrootDomain | grep SleepDisabled` for `No`. Restoring sleep can disconnect your phone.
+
+A crash or forced quit can leave the override on. If the script has stopped, `SleepDisabled` still reads `Yes` and nothing else needs the override, run `sudo pmset -a disablesleep 0` locally and check again.
+
 ## Private repository
 
 Use [GitHub's template feature](https://github.com/Jaya-Hoyt/mac-codex-starter/generate) to make a private copy of the **blank** starter. A fork of the public project would also be public. Verify the username and the Private badge. Do not upload local workspaces or application files.

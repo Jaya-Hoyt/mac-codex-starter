@@ -52,6 +52,8 @@ Use only personal, trusted devices. The Mac must stay awake and online with Chat
 
 From the phone, ask for the event in Practice.txt or the repeated item in Picnic.txt. Compare the answer with the Mac. Check that the cited file comes from the Mac project. See [phone setup and troubleshooting](https://learn.chatgpt.com/docs/remote-connections).
 
+For longer remote sessions, the ZIP includes an [optional keep-awake script](MANUAL.md#optional-keep-awake-script). Leave it alone during setup and pairing. Only the Mac owner should run it.
+
 ### 5. Offer extras, then finish
 
 - [Git, a private GitHub copy and app control](SKYDIVE.md#optional-tools) are separate choices. Ask before any install or online action. Public forks stay public. If you want to maintain your own instructions, Skydive can [check for updates from your private copy](GUIDANCE.md) with you.
